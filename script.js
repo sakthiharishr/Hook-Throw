@@ -77,7 +77,7 @@ const keys={};let mouse={x:W/2,y:H/2,seen:false},grabHeld=false;
 
 function loadLevel(i){
   lvl=i;const c=LEVELS[i];
-  G={c,t:0,anim:0,ended:false,fx:[],shake:0,falls:0,
+  G={c,t:0,anim:0,ended:false,fx:[],pts:[],shake:0,falls:0,
      plat:c.plat.map(([x,y,w])=>({x,y,w})),
      ring:c.ring.map(([x,y,sx,sp])=>({x0:x,y0:y,x,y,sx,sp,pulse:0})),
      spark:c.spark.map(([x,y])=>({x,y,got:false})),
@@ -104,7 +104,7 @@ let keyGrab=false;
 function grab(byKey){
   if(S!=='PLAY'||paused||G.p.rope)return;keyGrab=!!byKey;grabHeld=true;
   const r=target();if(!r){G.fx.push({x:G.p.x,y:G.p.y-20,text:'No ring in reach',col:'#93b3ad',t:0});beep(160);return}
-  const[px,py]=pc();G.p.rope={r,len:clamp(Math.hypot(r.x-px,r.y-py),70,REACH)};r.pulse=1;beep(880);
+  const[px,py]=pc();G.p.rope={r,len:clamp(Math.hypot(r.x-px,r.y-py),70,REACH)};r.pulse=1;burst(r.x,r.y,'#7dffe0',8);beep(880);
 }
 function release(){grabHeld=false;const p=G&&G.p;if(!p||!p.rope)return;p.rope=null;p.vx*=1.04;p.vy=p.vy*1.03-40;beep(520)}
 
@@ -138,17 +138,18 @@ function update(dt){
   if(p.y<-200){p.y=-200;p.vy=Math.max(0,p.vy)}
   p.anim+=Math.abs(p.vx)*dt*.05;
   // sparks, flags, drones, void, door
-  for(const s of G.spark)if(!s.got&&Math.hypot(p.x+PW/2-s.x,p.y+PH/2-s.y)<30){s.got=true;float(s.x,s.y,'+1 spark','#ffd36b');chime([988,1318])}
-  for(const f of G.flag)if(!f.on&&Math.abs(p.x+PW/2-f.x)<26&&Math.abs(p.y+PH-f.y)<40){f.on=true;G.cp={x:f.x-PW/2,y:f.y};float(f.x,f.y-70,'CHECKPOINT','#7dffc4');chime([660,880])}
+  for(const s of G.spark)if(!s.got&&Math.hypot(p.x+PW/2-s.x,p.y+PH/2-s.y)<30){s.got=true;float(s.x,s.y,'+1 spark','#ffd36b');burst(s.x,s.y,'#ffd36b',10);chime([988,1318])}
+  for(const f of G.flag)if(!f.on&&Math.abs(p.x+PW/2-f.x)<26&&Math.abs(p.y+PH-f.y)<40){f.on=true;G.cp={x:f.x-PW/2,y:f.y};float(f.x,f.y-70,'CHECKPOINT','#7dffc4');burst(f.x,f.y-48,'#7dffc4',10);chime([660,880])}
   for(const d of G.drone){if(!d.alive)continue;
     if(p.x+PW>d.x-16&&p.x<d.x+16&&p.y+PH>d.y-12&&p.y<d.y+14){
-      if(p.vy>120&&p.y+PH-(d.y-12)<22){d.alive=false;p.vy=-480;float(d.x,d.y-30,'Drone off!','#ffb36b');chime([523,392]);G.shake=.15}
+      if(p.vy>120&&p.y+PH-(d.y-12)<22){d.alive=false;p.vy=-480;float(d.x,d.y-30,'Drone off!','#ffb36b');burst(d.x,d.y,'#ffb36b',12);chime([523,392]);G.shake=.15}
       else if(p.inv<=0){fall('A drone zapped you.');return}}}
   if(c.void){G.voidY-=c.void*dt;if(p.y+PH>G.voidY+6){fall('The void caught you.');return}}
   if(p.y>H+60){fall('');return}
   if(Math.abs(p.x+PW/2-G.door.x)<26&&Math.abs(p.y+PH-G.door.y)<44)win();
   G.ring.forEach(r=>r.pulse=Math.max(0,r.pulse-dt*2));
   G.fx=G.fx.filter(f=>(f.t+=dt)<1.4);G.shake=Math.max(0,G.shake-dt);
+  G.pts=G.pts.filter(pt=>{pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=260*dt;pt.t+=dt;return pt.t<pt.life});
 }
 function moveWorld(dt){
   G.ring.forEach(r=>{r.x=r.x0+r.sx*Math.sin(G.anim*r.sp);r.y=r.y0});
@@ -160,6 +161,7 @@ function fall(why){
   float(p.x+PW/2,p.y-30,why||'Oops! Back to the flag','#ff8fa3');beep(140);
 }
 function float(x,y,text,col){G.fx.push({x,y,text,col,t:0})}
+function burst(x,y,col,n=8){if(!G)return;for(let i=0;i<n;i++){const a=(i/n)*TAU+rnd(-.25,.25),sp=rnd(60,180);G.pts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,col,t:0,life:rnd(.28,.55),sz:rnd(2.5,5)})}}
 function win(){
   if(G.ended)return;G.ended=true;G.time=G.t;const got=G.spark.filter(s=>s.got).length;
   G.starList=[true,got===G.spark.length,G.t<=G.c.par];G.stars=G.starList.filter(Boolean).length;G.got=got;
@@ -237,6 +239,7 @@ function drawWorld(){
   // void
   if(c.void&&!G.ending){const y=G.voidY;const g=ctx.createLinearGradient(0,y-30,0,H);g.addColorStop(0,'rgba(255,80,140,0)');g.addColorStop(.15,'rgba(150,40,120,.85)');g.addColorStop(1,'rgba(40,0,40,.95)');
     ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,H);for(let x=0;x<=W;x+=16)ctx.lineTo(x,y+6*Math.sin(x*.03+G.anim*4));ctx.lineTo(W,H);ctx.fill()}
+  G.pts.forEach(pt=>{ctx.globalAlpha=clamp(1-pt.t/pt.life,0,1);ctx.fillStyle=pt.col;ctx.fillRect(pt.x-pt.sz/2,pt.y-pt.sz/2,pt.sz,pt.sz)});ctx.globalAlpha=1;
   drawPip();
 }
 function drawPip(){
