@@ -366,6 +366,7 @@ cv.addEventListener('pointerup',()=>{if(!keyGrab)release()});cv.addEventListener
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function enter(){audioOn();
   if(S==='MENU')chooseLevel(menuSel);else if(S==='STORY')storyNext();
+  else if(S==='PLAY'&&paused)paused=false;
   else if(S==='RESULT'){if(lvl<LEVELS.length-1){menuSel=lvl+1;startLevel(lvl+1,true)}else startEnding()}}
 function restart(){audioOn();if(S==='MENU'||S==='STORY')return;startLevel(lvl,false)}
 function pause(){if(S==='PLAY')paused=!paused}
@@ -405,7 +406,7 @@ function syncBar(){
   bPause.disabled=S!=='PLAY';
   bPause.textContent=paused?'Resume (Esc)':'Pause (Esc)';
   bLevels.disabled=S==='MENU';
-  bSkip.disabled=S!=='STORY';
+  bSkip.disabled=S!=='STORY';bSkip.hidden=S!=='STORY';
   if(bMute){bMute.textContent=muted?'Sound: Off (M)':'Sound: On (M)';bMute.setAttribute('aria-pressed',muted?'true':'false')}
   const aria=S==='MENU'?'Hook Throw chapter select. Press 1 to 5 or Enter to start.':
     S==='STORY'?'Hook Throw cutscene. Press Enter to advance or S to skip.':
