@@ -86,7 +86,7 @@ function loadLevel(i){
      p:{x:c.start[0],y:c.start[1]-PH,vx:0,vy:0,face:1,onGround:false,coyote:0,buffer:0,rope:null,inv:0,anim:0}};
   grabHeld=false;
 }
-function startLevel(i,withStory){loadLevel(i);if(withStory){story={lines:STORY[i],idx:0,ch:0,after:'play'};S='STORY'}else S='PLAY'}
+function startLevel(i,withStory){paused=false;loadLevel(i);if(withStory){story={lines:STORY[i],idx:0,ch:0,after:'play'};S='STORY'}else S='PLAY'}
 function startEnding(){G.ending=true;story={lines:ENDING,idx:0,ch:0,after:'menu'};S='STORY'}
 
 /* ---------- grapple ---------- */
@@ -110,7 +110,7 @@ function release(){grabHeld=false;const p=G&&G.p;if(!p||!p.rope)return;p.rope=nu
 /* ---------- update ---------- */
 function update(dt){
   if(!G)return;G.anim+=dt;
-  if(S==='STORY'){const ln=story.lines[story.idx];if(ln)story.ch=Math.min(ln[0]==='T'?99:ln[1].length,story.ch+dt*48);moveWorld(dt);return}
+  if(S==='STORY'){if(!story){storyDone();return}const ln=story.lines[story.idx];if(ln)story.ch=Math.min(ln[0]==='T'?99:ln[1].length,story.ch+dt*48);moveWorld(dt);return}
   if(S!=='PLAY'||paused)return;
   const c=G.c,p=G.p;G.t+=dt;moveWorld(dt);
   const L=keys.a||keys.arrowleft||keys.tleft,R=keys.d||keys.arrowright||keys.tright,inp=(R?1:0)-(L?1:0);
@@ -169,12 +169,13 @@ function win(){
 
 /* ---------- story flow ---------- */
 function storyNext(){
+  if(!story)return;
   const ln=story.lines[story.idx];
   if(ln&&ln[0]!=='T'&&story.ch<ln[1].length){story.ch=ln[1].length;return}
-  story.idx++;story.ch=0;beep(1200);if(G.ending&&story.idx===2)G.endT=G.anim;
+  story.idx++;story.ch=0;beep(1200);if(G&&G.ending&&story.idx===2)G.endT=G.anim;
   if(story.idx>=story.lines.length)storyDone();
 }
-function storyDone(){if(story.after==='play'){loadLevel(lvl);S='PLAY'}else{S='MENU';G=null;menuSel=LEVELS.length-1}story=null}
+function storyDone(){if(!story)return;if(story.after==='play'){loadLevel(lvl);S='PLAY'}else{S='MENU';G=null;menuSel=LEVELS.length-1}story=null}
 
 /* ---------- drawing helpers ---------- */
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
@@ -281,7 +282,7 @@ function overlay(head,lines,cta,starList){
   lines.forEach((s,i)=>label(s,W/2,y+60+i*34,'#cfe3de',22,'center',500));if(cta)label(cta,W/2,y+60+lines.length*34+46,'#7dffc4',26,'center',700);
 }
 function drawStory(){
-  const ln=story.lines[story.idx];if(!ln)return;
+  if(!story)return;const ln=story.lines[story.idx];if(!ln)return;
   ctx.fillStyle='#050912';ctx.fillRect(0,0,W,56);ctx.fillRect(0,H-56,W,56);label('S · skip',W-20,H-22,'#4b6070',18,'right');
   if(ln[0]==='T'){ctx.fillStyle='rgba(5,9,18,.7)';ctx.fillRect(0,0,W,H);ctx.globalAlpha=clamp(story.ch/20,0,1);
     label(ln[1],W/2,300,LEVELS[Math.min(lvl,4)].col,30,'center',700);title(ln[2],W/2,384,'#e2f2ee',72);ctx.globalAlpha=1;label('Press Enter or click',W/2,470,'#93b3ad',22,'center',500);return}
