@@ -67,8 +67,8 @@ const ENDING=[
 const LOSE_LINES=['Shake it off, Pip! Back to the flag.','That was a big fall. You’re okay!','Swing a bit higher this time.','Almost! Try letting go a little later.'];
 
 /* ---------- progress ---------- */
-let prog={stars:[],best:[]};
-try{const p=JSON.parse(localStorage.getItem('ht-prog')||'null');if(p&&p.stars)prog=p}catch(e){}
+let prog={stars:[],best:[],time:[]};
+try{const p=JSON.parse(localStorage.getItem('ht-prog')||'null');if(p&&p.stars)prog={stars:p.stars,best:p.best||[],time:p.time||[]}}catch(e){}
 const save=()=>{try{localStorage.setItem('ht-prog',JSON.stringify(prog))}catch(e){}};
 const unlocked=i=>i===0||(prog.stars[i-1]||0)>0;
 
@@ -164,7 +164,9 @@ function win(){
   if(G.ended)return;G.ended=true;G.time=G.t;const got=G.spark.filter(s=>s.got).length;
   G.starList=[true,got===G.spark.length,G.t<=G.c.par];G.stars=G.starList.filter(Boolean).length;G.got=got;
   G.score=Math.max(100,Math.round(got*100+Math.max(0,G.c.par*2-G.t)*10+(G.falls===0?300:0)));
-  G.newBest=!(prog.best[lvl]>=G.score);prog.stars[lvl]=Math.max(prog.stars[lvl]||0,G.stars);prog.best[lvl]=Math.max(prog.best[lvl]||0,G.score);save();
+  G.newBest=!(prog.best[lvl]>=G.score);G.newTime=!prog.time[lvl]||G.t<prog.time[lvl];
+  prog.stars[lvl]=Math.max(prog.stars[lvl]||0,G.stars);prog.best[lvl]=Math.max(prog.best[lvl]||0,G.score);
+  prog.time[lvl]=G.newTime?+G.t.toFixed(1):prog.time[lvl];save();
   S='RESULT';chime([523,659,784,1046]);
 }
 
@@ -316,7 +318,7 @@ function drawMenu(){
     const feats=[['Learn to swing','One ring, one gap'],['Chain swings','Ring to ring'],['Drones','Stomp to switch off'],['Moving rings','Time your grab'],['Rising void','Climb to the top']][i];
     label(feats[0],x+w/2,y+140,'#cfe3de',18);label(feats[1],x+w/2,y+166,'#93b3ad',16,'center',500);label(`Par ${L.par} s`,x+w/2,y+192,'#93b3ad',16,'center',500);
     for(let k=0;k<3;k++)label('★',x+w/2-30+k*30,y+232,k<st?'#ffd36b':'#2b4166',28,'center',700);
-    label(prog.best[i]?`Best ${prog.best[i]} pts`:'Not cleared',x+w/2,y+258,prog.best[i]?'#7dffc4':'#4b6070',15);
+    label(prog.best[i]?`Best ${prog.best[i]} pts${prog.time[i]?` · ${prog.time[i].toFixed(1)}s`:''}`:'Not cleared',x+w/2,y+258,prog.best[i]?'#7dffc4':'#4b6070',15);
   });
   label('Click a chapter or press 1–5 · ← → and Enter also work',W/2,640,'#cfe3de',20,'center',500);
   if(menuMsg.t>0){ctx.globalAlpha=clamp(menuMsg.t,0,1);label(menuMsg.text,W/2,676,'#ff8fa3',18,'center',600);ctx.globalAlpha=1}
@@ -330,7 +332,7 @@ function render(){
   drawHUD();
   if(S==='PLAY'&&paused)overlay('Paused',['Press Esc to resume'],'');
   if(S==='RESULT'){const last=lvl===LEVELS.length-1;
-    overlay(`${G.c.key} cleared!`,[`Time ${G.time.toFixed(1)} s · sparks ${G.got}/5 · falls ${G.falls}`,`Score ${G.score}${G.newBest?'  ·  NEW BEST!':''}`],
+    overlay(`${G.c.key} cleared!`,[`Time ${G.time.toFixed(1)} s${G.newTime?' (BEST!)':''} · sparks ${G.got}/5 · falls ${G.falls}`,`Score ${G.score}${G.newBest?'  ·  NEW BEST!':''}`],
       last?'Enter to see what happens to Aurora':`Enter for ${LEVELS[lvl+1].key} · R to replay · L for chapters`,G.starList)}
   ctx.restore();
 }
