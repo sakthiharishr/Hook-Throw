@@ -368,7 +368,7 @@ window.addEventListener('keydown',e=>{
   if(k==='k'||k==='shift')grab(true);
 });
 window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if((k==='k'||k==='shift')&&keyGrab)release()});
-window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;release();keyGrab=false;if(S==='PLAY')paused=true});
 document.querySelectorAll('.touch button').forEach(b=>{const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();audioOn();if(S!=='PLAY'){enter();return}
     if(k==='left')keys.tleft=true;if(k==='right')keys.tright=true;if(k==='jump')jumpPress();if(k==='grab')grab(true)});
