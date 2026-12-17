@@ -2,6 +2,7 @@
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const W=1280,H=720,DT=1/60,GRAV=1500,JUMP=610,REACH=360,PW=26,PH=34,TAU=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const reducedMotion=()=>typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- chapters ----------
    plat: [x,y,w]  ring: [x,y,swingX,speed]  spark: [x,y]  drone: [x,y,minX,maxX,speed]  flag: [x,y]  door: [x,y]  void: rise speed px/s */
@@ -321,7 +322,7 @@ function drawMenu(){
 }
 function render(){
   syncBar();
-  ctx.save();if(G&&G.shake>0)ctx.translate(rnd(-5,5),rnd(-5,5));
+  ctx.save();if(G&&G.shake>0&&!reducedMotion())ctx.translate(rnd(-5,5),rnd(-5,5));
   if(S==='MENU'){drawMenu();ctx.restore();return}
   drawWorld();
   if(S==='STORY'){drawStory();ctx.restore();return}
