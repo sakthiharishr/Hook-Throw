@@ -21,14 +21,14 @@ The sky-foundry **Aurora** is losing power and sinking toward the clouds. A tiny
 | 4 | Shifting Gears | Rings slide on rails | 28 s |
 | 5 | Core Collapse | Climb while the void rises | 40 s |
 
-**Stars:** ★ reach the door, ★ collect all 5 sparks, ★ beat par time. Best stars and score are saved in the browser, and clearing a chapter unlocks the next.
+**Stars:** ★ reach the door, ★ collect all 5 sparks, ★ beat par time. Best stars, score, and clear times are saved in the browser, and clearing a chapter unlocks the next.
 
 ## Keys
-`Enter` continue, `S` skip the cutscene, `R` restart, `Esc` pause, `L` chapters.
+`Enter` continue, `S` skip the cutscene, `R` restart, `Esc` pause, `L` chapters, `M` mute/unmute sound.
 
 ## Tuning
 Chapters live in the `LEVELS` array (platforms, rings, sparks, drones, flags, door, void speed) and dialogue in `STORY` / `ENDING`, both at the top of the script. Physics constants: `GRAV`, `JUMP`, `REACH`.
 
-All 5 chapters were checked with an automated route-finder that simulates the real game physics; each door can be reached.
+All 5 chapters were checked with an automated route-finder that simulates the real game physics; each door can be reached. Run `node tests/verify.mjs` to verify game logic, physics, and level integrity.
 
 Fonts come from Google Fonts (Chakra Petch, Barlow). Offline, it falls back to system fonts.
