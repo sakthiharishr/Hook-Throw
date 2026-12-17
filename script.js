@@ -72,7 +72,7 @@ try{const p=JSON.parse(localStorage.getItem('ht-prog')||'null');if(p&&p.stars)pr
 const save=()=>{try{localStorage.setItem('ht-prog',JSON.stringify(prog))}catch(e){}};
 const unlocked=i=>i===0||(prog.stars[i-1]||0)>0;
 
-let S='MENU',lvl=0,G=null,paused=false,menuSel=0,story=null;
+let S='MENU',lvl=0,G=null,paused=false,menuSel=0,story=null,menuMsg={text:'',t:0};
 const keys={};let mouse={x:W/2,y:H/2,seen:false},grabHeld=false;
 
 function loadLevel(i){
@@ -319,6 +319,7 @@ function drawMenu(){
     label(prog.best[i]?`Best ${prog.best[i]} pts`:'Not cleared',x+w/2,y+258,prog.best[i]?'#7dffc4':'#4b6070',15);
   });
   label('Click a chapter or press 1–5 · ← → and Enter also work',W/2,640,'#cfe3de',20,'center',500);
+  if(menuMsg.t>0){ctx.globalAlpha=clamp(menuMsg.t,0,1);label(menuMsg.text,W/2,676,'#ff8fa3',18,'center',600);ctx.globalAlpha=1}
 }
 function render(){
   syncBar();
@@ -336,12 +337,12 @@ function render(){
 
 /* ---------- loop ---------- */
 let acc=0,last=performance.now();
-function frame(now){requestAnimationFrame(frame);acc+=Math.min((now-last)/1000,.25);last=now;while(acc>=DT){update(DT);acc-=DT}render()}
+function frame(now){requestAnimationFrame(frame);const d=Math.min((now-last)/1000,.25);acc+=d;last=now;if(menuMsg.t>0)menuMsg.t=Math.max(0,menuMsg.t-d);while(acc>=DT){update(DT);acc-=DT}render()}
 requestAnimationFrame(frame);
 
 /* ---------- input ---------- */
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
-function chooseLevel(i){if(!unlocked(i)){beep(90);return}menuSel=i;audioOn();startLevel(i,true)}
+function chooseLevel(i){if(!unlocked(i)){menuMsg={text:`Clear ${LEVELS[i-1].key} to unlock ${LEVELS[i].key}`,t:1.8};beep(90);return}menuMsg.t=0;menuSel=i;audioOn();startLevel(i,true)}
 cv.addEventListener('pointermove',e=>{const[x,y]=pos(e);mouse={x,y,seen:true};if(!grabHeld)keyGrab=false});
 cv.addEventListener('pointerdown',e=>{audioOn();cv.focus();const[x,y]=pos(e);mouse={x,y,seen:true};
   if(S==='MENU'){const c=cards().find(c=>x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h);if(c)chooseLevel(c.i);return}
