@@ -284,9 +284,10 @@ function drawHUD(){
   ctx.fillStyle='rgba(8,14,28,.7)';ctx.fillRect(0,0,W,50);
   title(G.c.ch,16,33,'#e2f2ee',21,'left');
   const got=G.spark.filter(s=>s.got).length;
-  label(`✦ Sparks ${got}/${G.spark.length}`,640,33,got===G.spark.length?'#ffd36b':'#e2f2ee',20);
-  label(`Falls ${G.falls}`,820,33,'#93b3ad',20);
-  label(`${G.t.toFixed(1)} s  ·  par ${G.c.par} s`,W-16,33,G.t<=G.c.par?'#7dffc4':'#93b3ad',20,'right');
+  label(`✦ Sparks ${got}/${G.spark.length}`,590,33,got===G.spark.length?'#ffd36b':'#e2f2ee',20);
+  G.spark.forEach((s,idx)=>{ctx.fillStyle=s.got?'#ffd36b':'#2b4166';ctx.beginPath();ctx.arc(678+idx*14,26,4.5,0,TAU);ctx.fill()});
+  label(`Falls ${G.falls}`,830,33,G.falls===0?'#7dffc4':'#93b3ad',20);
+  label(`${G.t.toFixed(1)} s  ·  par ${G.c.par} s`,W-16,33,G.t<=G.c.par?'#7dffc4':'#ffb36b',20,'right');
   if(G.c.void&&!G.ending){const dist=G.voidY-(G.p.y+PH);if(dist<150){const pulse=.5+.5*Math.sin(G.anim*10);ctx.fillStyle=`rgba(255,111,145,${.18+.16*pulse})`;ctx.fillRect(0,H-10,W,10);title('▲ VOID RISING',116,H-24,`rgba(255,143,163,${.7+.3*pulse})`,18,'left')}}
   if(G.p.rope)label('Release to fly ·  A/D to swing higher',W/2,H-24,'rgba(226,242,238,.75)',18);
   G.fx.forEach(f=>{ctx.globalAlpha=clamp(1.4-f.t,0,1);title(f.text,clamp(f.x,90,W-90),clamp(f.y-f.t*30,74,H-20),f.col,20);ctx.globalAlpha=1});
