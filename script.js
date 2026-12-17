@@ -398,7 +398,7 @@ document.querySelectorAll('.touch button').forEach(b=>{const k=b.dataset.k;
 const bStart=document.getElementById('bStart'),bRestart=document.getElementById('bRestart'),bPause=document.getElementById('bPause'),bLevels=document.getElementById('bLevels'),bSkip=document.getElementById('bSkip'),bMute=document.getElementById('bMute');
 let lastBarKey='';
 function syncBar(){
-  const key=`${S}:${paused}:${muted}`;if(key===lastBarKey)return;lastBarKey=key;
+  const key=`${S}:${paused}:${muted}:${lvl}`;if(key===lastBarKey)return;lastBarKey=key;
   bStart.disabled=S==='PLAY'&&!paused;
   bStart.textContent=S==='MENU'?'Start (Enter)':paused?'Resume (Esc)':'Continue (Enter)';
   bRestart.disabled=S==='MENU'||S==='STORY';
@@ -407,6 +407,12 @@ function syncBar(){
   bLevels.disabled=S==='MENU';
   bSkip.disabled=S!=='STORY';
   if(bMute){bMute.textContent=muted?'Sound: Off (M)':'Sound: On (M)';bMute.setAttribute('aria-pressed',muted?'true':'false')}
+  const aria=S==='MENU'?'Hook Throw chapter select. Press 1 to 5 or Enter to start.':
+    S==='STORY'?'Hook Throw cutscene. Press Enter to advance or S to skip.':
+    S==='RESULT'?`Hook Throw chapter cleared with ${G?G.stars:0} of 3 stars. Press Enter to continue.`:
+    paused?'Hook Throw paused. Press Escape to resume.':
+    `Hook Throw playing ${G?G.c.ch:''}. Hold mouse button or K to grab rings.`;
+  cv.setAttribute('aria-label',aria);
 }
 bStart.onclick=()=>{if(paused)pause();else enter();cv.focus()};
 bRestart.onclick=()=>{restart();cv.focus()};
