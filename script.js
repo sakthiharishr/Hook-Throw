@@ -244,9 +244,11 @@ function drawWorld(){
 }
 function drawPip(){
   const p=G.p,[px,py]=pc();
-  if(S==='PLAY'&&!p.rope){const t=target();if(t){ctx.strokeStyle='rgba(125,255,224,.5)';ctx.setLineDash([6,8]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(t.x,t.y);ctx.stroke();ctx.setLineDash([]);
-    ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(t.x,t.y,22+Math.sin(G.anim*8)*2,0,TAU);ctx.stroke()}}
-  if(p.rope){ctx.strokeStyle='#d9fff2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(p.rope.r.x,p.rope.r.y);ctx.stroke()}
+  if(S==='PLAY'&&!p.rope){const t=target();if(t){const rr2=22+Math.sin(G.anim*8)*2;ctx.strokeStyle='rgba(125,255,224,.5)';ctx.setLineDash([6,8]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(t.x,t.y);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(t.x,t.y,rr2,0,TAU);ctx.stroke();
+    for(let k=0;k<4;k++){const a=k*Math.PI/2+G.anim*1.5;ctx.beginPath();ctx.moveTo(t.x+Math.cos(a)*(rr2-4),t.y+Math.sin(a)*(rr2-4));ctx.lineTo(t.x+Math.cos(a)*(rr2+5),t.y+Math.sin(a)*(rr2+5));ctx.stroke()}}}
+  if(p.rope){const spd=clamp(Math.hypot(p.vx,p.vy)/700,0,1);ctx.strokeStyle=mixc('#7dffe0','#ffd36b',spd);ctx.lineWidth=3+spd;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(p.rope.r.x,p.rope.r.y);ctx.stroke();
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.rope.r.x,p.rope.r.y,5,0,TAU);ctx.fill()}
   ctx.save();if(p.inv>0&&Math.floor(p.inv*12)%2)ctx.globalAlpha=.35;
   ctx.translate(p.x+PW/2,p.y+PH/2);ctx.scale(p.face,1);
   const lg=p.onGround?Math.sin(p.anim)*4:3;ctx.strokeStyle='#cfd8e3';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-6,10);ctx.lineTo(-6+lg,17);ctx.moveTo(6,10);ctx.lineTo(6-lg,17);ctx.stroke();
