@@ -185,11 +185,15 @@ function wrap(s,x,y,maxW,lh,c,sz,style=''){ctx.font=`${style} 500 ${sz}px Barlow
   let line='',yy=y;for(const wd of s.split(' ')){const t=line?line+' '+wd:wd;if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,yy);line=wd;yy+=lh}else line=t}ctx.fillText(line,x,yy)}
 const stars=Array.from({length:90},()=>[Math.random()*W,Math.random()*420,Math.random()*1.6+.3]);
 const clouds=Array.from({length:14},(_,i)=>[i*100+rnd(-30,30),rnd(0,30),rnd(60,110)]);
+const skyGrad=(()=>{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1430');g.addColorStop(.7,'#1c2a5a');g.addColorStop(1,'#3a3a6a');return g})();
+const ringGlow=(()=>{const g=ctx.createRadialGradient(0,0,4,0,0,34);g.addColorStop(0,'rgba(125,255,220,.35)');g.addColorStop(1,'rgba(125,255,220,0)');return g})();
 
 /* ---------- scene ---------- */
 function drawBack(){
   const rise=G.ending&&G.endT!=null?clamp((G.anim-G.endT)/4,0,1):0;
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,mixc('#0b1430','#2a4a8a',rise));g.addColorStop(.7,mixc('#1c2a5a','#e89a7a',rise));g.addColorStop(1,mixc('#3a3a6a','#ffd0a0',rise));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(rise===0)ctx.fillStyle=skyGrad;
+  else{const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,mixc('#0b1430','#2a4a8a',rise));g.addColorStop(.7,mixc('#1c2a5a','#e89a7a',rise));g.addColorStop(1,mixc('#3a3a6a','#ffd0a0',rise));ctx.fillStyle=g}
+  ctx.fillRect(0,0,W,H);
   stars.forEach(([x,y,r])=>{ctx.globalAlpha=(.35+.35*Math.sin(x+G.anim))*(1-rise);ctx.fillStyle='#fff';ctx.fillRect(x,y,r,r)});ctx.globalAlpha=1;
   ctx.fillStyle='rgba(220,235,255,.85)';ctx.beginPath();ctx.arc(560,150,30,0,TAU);ctx.fill();ctx.fillStyle=mixc('#0b1430','#2a4a8a',rise);ctx.beginPath();ctx.arc(573,143,26,0,TAU);ctx.fill();
   // distant foundry silhouette
@@ -211,7 +215,7 @@ function drawWorld(){
     if(h<40){ctx.fillStyle='#14203a';ctx.beginPath();ctx.moveTo(q.x+8,q.y+h);ctx.lineTo(q.x+q.w/2,q.y+h+18);ctx.lineTo(q.x+q.w-8,q.y+h);ctx.fill()}});
   // rings with rails
   G.ring.forEach(r=>{if(r.sx){ctx.strokeStyle='rgba(199,155,255,.35)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(r.x0-r.sx,r.y0);ctx.lineTo(r.x0+r.sx,r.y0);ctx.stroke()}
-    const gl=ctx.createRadialGradient(r.x,r.y,4,r.x,r.y,34);gl.addColorStop(0,'rgba(125,255,220,.35)');gl.addColorStop(1,'rgba(125,255,220,0)');ctx.fillStyle=gl;ctx.fillRect(r.x-34,r.y-34,68,68);
+    ctx.save();ctx.translate(r.x,r.y);ctx.fillStyle=ringGlow;ctx.fillRect(-34,-34,68,68);ctx.restore();
     ctx.strokeStyle='#7dffe0';ctx.lineWidth=4;ctx.beginPath();ctx.arc(r.x,r.y,13+r.pulse*8,0,TAU);ctx.stroke();ctx.fillStyle='#e8fff8';ctx.beginPath();ctx.arc(r.x,r.y,4,0,TAU);ctx.fill()});
   // sparks
   G.spark.forEach(s=>{if(s.got)return;ctx.save();ctx.translate(s.x,s.y+Math.sin(G.anim*3+s.x)*4);ctx.rotate(G.anim*2);ctx.fillStyle='#ffd36b';ctx.shadowColor='#ffb24a';ctx.shadowBlur=14;
@@ -295,7 +299,7 @@ function drawStory(){
 }
 const cards=()=>LEVELS.map((L,i)=>({x:70+i*232,y:320,w:212,h:270,i}));
 function drawMenu(){
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b1430');g.addColorStop(.7,'#1c2a5a');g.addColorStop(1,'#3a3a6a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=skyGrad;ctx.fillRect(0,0,W,H);
   stars.forEach(([x,y,r])=>{ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(x,y,r,r)});
   ctx.fillStyle='rgba(200,210,240,.2)';clouds.forEach(([x,dy,r])=>{ctx.beginPath();ctx.arc(x,H-30+dy,r,0,TAU);ctx.fill()});
   title('HOOK // THROW',W/2,128,'#e2f2ee',70);
