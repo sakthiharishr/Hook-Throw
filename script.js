@@ -84,7 +84,7 @@ function loadLevel(i){
      drone:c.drone.map(([x,y,a,b,sp])=>({x,y:y-26,a,b,sp,dir:1,alive:true})),
      flag:c.flag.map(([x,y])=>({x,y,on:false})),door:{x:c.door[0],y:c.door[1]},
      cp:{x:c.start[0],y:c.start[1]},voidY:H+60,ending:false,
-     p:{x:c.start[0],y:c.start[1]-PH,vx:0,vy:0,face:1,onGround:false,coyote:0,buffer:0,rope:null,inv:0,anim:0}};
+     p:{x:c.start[0],y:c.start[1]-PH,vx:0,vy:0,face:1,onGround:false,coyote:0,buffer:0,rope:null,inv:0,anim:0,sx:1,sy:1}};
   grabHeld=false;
 }
 function startLevel(i,withStory){paused=false;loadLevel(i);if(withStory){story={lines:STORY[i],idx:0,ch:0,after:'play'};S='STORY'}else S='PLAY'}
@@ -125,15 +125,18 @@ function update(dt){
     if(inp&&Math.sign(p.vx)!==inp||inp&&Math.abs(p.vx)<330)p.vx+=inp*acc*dt;
     if(!inp)p.vx*=Math.pow(p.onGround?.0004:.5,dt);
   }
-  if(p.buffer>0&&(p.onGround||p.coyote>0)&&!p.rope){p.vy=-JUMP;p.onGround=false;p.coyote=0;p.buffer=0;beep(660)}
+  if(p.buffer>0&&(p.onGround||p.coyote>0)&&!p.rope){p.vy=-JUMP;p.onGround=false;p.coyote=0;p.buffer=0;p.sx=.82;p.sy=1.22;beep(660)}
   p.vy=Math.min(1000,p.vy+GRAV*dt);
   p.x+=p.vx*dt;p.y+=p.vy*dt;
   if(p.rope){ // rope constraint: keep tangential speed, remove outward speed
     const r=p.rope.r,[px,py]=pc();let dx=px-r.x,dy=py-r.y,d=Math.hypot(dx,dy)||1;
     if(d>p.rope.len){const nx=dx/d,ny=dy/d,ex=d-p.rope.len;p.x-=nx*ex;p.y-=ny*ex;const rv=p.vx*nx+p.vy*ny;if(rv>0){p.vx-=nx*rv;p.vy-=ny*rv}}
   }
+  const wasGround=p.onGround,prevVy=p.vy;
   p.onGround=false;
   for(const q of G.plat){const prevB=p.y+PH-p.vy*dt;if(p.x+PW>q.x&&p.x<q.x+q.w&&p.vy>=0&&prevB<=q.y+10&&p.y+PH>=q.y){p.y=q.y-PH;p.vy=0;p.onGround=true}}
+  if(!wasGround&&p.onGround&&prevVy>180){p.sx=1.22;p.sy=.8}
+  p.sx+=(1-p.sx)*Math.min(1,dt*14);p.sy+=(1-p.sy)*Math.min(1,dt*14);
   if(p.x<0){p.x=0;p.vx=Math.max(0,p.vx)}if(p.x+PW>W){p.x=W-PW;p.vx=Math.min(0,p.vx)}
   if(p.y<-200){p.y=-200;p.vy=Math.max(0,p.vy)}
   p.anim+=Math.abs(p.vx)*dt*.05;
@@ -250,7 +253,7 @@ function drawPip(){
   if(p.rope){const spd=clamp(Math.hypot(p.vx,p.vy)/700,0,1);ctx.strokeStyle=mixc('#7dffe0','#ffd36b',spd);ctx.lineWidth=3+spd;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(p.rope.r.x,p.rope.r.y);ctx.stroke();
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.rope.r.x,p.rope.r.y,5,0,TAU);ctx.fill()}
   ctx.save();if(p.inv>0&&Math.floor(p.inv*12)%2)ctx.globalAlpha=.35;
-  ctx.translate(p.x+PW/2,p.y+PH/2);ctx.scale(p.face,1);
+  ctx.translate(p.x+PW/2,p.y+PH);ctx.scale(p.face*p.sx,p.sy);ctx.translate(0,-PH/2);
   const lg=p.onGround?Math.sin(p.anim)*4:3;ctx.strokeStyle='#cfd8e3';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-6,10);ctx.lineTo(-6+lg,17);ctx.moveTo(6,10);ctx.lineTo(6-lg,17);ctx.stroke();
   ctx.fillStyle='#e9eef5';rr(-13,-6,26,18,6);ctx.fill();ctx.fillStyle='#7dffc4';ctx.fillRect(-4,0,8,5);
   ctx.fillStyle='#f2f5fa';rr(-14,-24,28,20,8);ctx.fill();ctx.fillStyle='#16233a';rr(-10,-20,20,12,4);ctx.fill();
