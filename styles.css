@@ -19,6 +19,7 @@ canvas:focus-visible{box-shadow:0 0 0 3px #7dffc4}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .bar button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:#7dffc4;color:#0b1220;cursor:pointer}
 .bar button.alt{background:#24364d;color:#e2f2ee}
+.bar button:disabled{opacity:.42;cursor:not-allowed}
 .bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .touch{display:none;gap:8px;margin-top:10px;flex-wrap:wrap}
 .touch button{font:700 18px "Chakra Petch",sans-serif;min-width:64px;min-height:56px;border-radius:10px;border:0;background:#24364d;color:#e2f2ee;touch-action:none}

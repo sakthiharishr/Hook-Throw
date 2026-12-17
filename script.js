@@ -316,6 +316,7 @@ function drawMenu(){
   label('Click a chapter or press 1–5 · ← → and Enter also work',W/2,640,'#cfe3de',20,'center',500);
 }
 function render(){
+  syncBar();
   ctx.save();if(G&&G.shake>0)ctx.translate(rnd(-5,5),rnd(-5,5));
   if(S==='MENU'){drawMenu();ctx.restore();return}
   drawWorld();
@@ -375,11 +376,23 @@ document.querySelectorAll('.touch button').forEach(b=>{const k=b.dataset.k;
     if(k==='left')keys.tleft=true;if(k==='right')keys.tright=true;if(k==='jump')jumpPress();if(k==='grab')grab(true)});
   const up=e=>{e.preventDefault();if(k==='left')keys.tleft=false;if(k==='right')keys.tright=false;if(k==='grab')release()};
   b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up)});
-document.getElementById('bStart').onclick=()=>{enter();cv.focus()};
-document.getElementById('bRestart').onclick=()=>{restart();cv.focus()};
-document.getElementById('bPause').onclick=()=>{pause();cv.focus()};
-document.getElementById('bLevels').onclick=()=>{if(S!=='MENU')toMenu();cv.focus()};
-document.getElementById('bSkip').onclick=()=>{skip();cv.focus()};
+const bStart=document.getElementById('bStart'),bRestart=document.getElementById('bRestart'),bPause=document.getElementById('bPause'),bLevels=document.getElementById('bLevels'),bSkip=document.getElementById('bSkip');
+let lastBarKey='';
+function syncBar(){
+  const key=`${S}:${paused}`;if(key===lastBarKey)return;lastBarKey=key;
+  bStart.disabled=S==='PLAY'&&!paused;
+  bStart.textContent=S==='MENU'?'Start (Enter)':paused?'Resume (Esc)':'Continue (Enter)';
+  bRestart.disabled=S==='MENU'||S==='STORY';
+  bPause.disabled=S!=='PLAY';
+  bPause.textContent=paused?'Resume (Esc)':'Pause (Esc)';
+  bLevels.disabled=S==='MENU';
+  bSkip.disabled=S!=='STORY';
+}
+bStart.onclick=()=>{if(paused)pause();else enter();cv.focus()};
+bRestart.onclick=()=>{restart();cv.focus()};
+bPause.onclick=()=>{pause();cv.focus()};
+bLevels.onclick=()=>{if(S!=='MENU')toMenu();cv.focus()};
+bSkip.onclick=()=>{skip();cv.focus()};
 
 /* ---------- audio ---------- */
 let AC=null;
