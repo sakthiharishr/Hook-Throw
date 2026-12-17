@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hook Throw</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:ital,wght@0,400;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>Hook Throw</h1>
+  <p>A little robot, a grapple arm, and a sky-foundry falling out of the sky.</p>
+</header>
+<section class="case">
+  <div class="frame">
+    <canvas id="cv" width="1280" height="720" tabindex="0" aria-label="Hook Throw game. Press Enter to start."></canvas>
+    <div class="touch" aria-label="Touch controls">
+      <button data-k="left">◀</button><button data-k="right">▶</button><button data-k="jump">JUMP</button><button class="grab" data-k="grab">HOLD TO GRAB</button>
+    </div>
+    <div class="bar">
+      <button id="bStart">Start / continue (Enter)</button>
+      <button id="bRestart" class="alt">Restart (R)</button>
+      <button id="bPause" class="alt">Pause (Esc)</button>
+      <button id="bLevels" class="alt">Chapters (L)</button>
+      <button id="bSkip" class="alt">Skip cutscene (S)</button>
+    </div>
+  </div>
+</section>
+
+<section class="help">
+  <div>
+    <h2>The story</h2>
+    <p>The sky-foundry <b>Aurora</b> is losing power and sinking toward the clouds. Deep in a storage bay, a tiny maintenance robot named <b>Pip</b> switches on. Mara, the last engineer aboard, guides Pip over the radio to restart the core before the foundry falls.</p>
+  </div>
+  <div>
+    <h2>How to play</h2>
+    <p><b>Hold the mouse button to grab a glowing ring. Let go to fly.</b> The game picks the ring nearest your cursor; a dotted line shows which one.</p>
+    <p>Reach the green door. Falling isn't game over: you just restart at the last flag.</p>
+  </div>
+  <div>
+    <h2>Controls</h2>
+    <ul>
+      <li><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> move (and pump your swing), <kbd>Space</kbd> / <kbd>W</kbd> jump.</li>
+      <li>Hold <b>mouse</b>, <kbd>K</kbd> or <kbd>Shift</kbd> to grab. Release to let go.</li>
+      <li><kbd>Enter</kbd> continues, <kbd>S</kbd> skips a cutscene, <kbd>R</kbd> restarts, <kbd>Esc</kbd> pauses, <kbd>L</kbd> opens chapters.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Three stars</h2>
+    <p>★ Reach the door. ★ Collect all 5 sparks. ★ Beat the par time. Each chapter teaches one new trick: swinging, chain swings, drones, moving rings, and finally a climb away from the rising void.</p>
+  </div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
